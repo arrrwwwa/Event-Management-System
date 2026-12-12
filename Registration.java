@@ -1,31 +1,31 @@
-public class Registration{
+public class Registration {
 
-private int registrationId;
-private int attendeeId;
-private int sessionId;
+    private int registrationId;
+    private int attendeeId;
+    private int sessionId;
 
-private Registration(registrationId, attendeeId, sessionId){
-    this.registrationId = registrationId;
-    this.attendeeId = attendeeId;
-    this.sessionId = sessionId;
+    public Registration(int registrationId, int attendeeId, int sessionId) {
+        this.registrationId = registrationId;
+        this.attendeeId = attendeeId;
+        this.sessionId = sessionId;
+    }
 
-}
+    public int getRegistrationId() {
+        return registrationId;
+    }
 
-public getRegistrationId(){
-    return registrationId;
-}
+    public int getAttendeeId() {
+        return attendeeId;
+    }
 
-public getAttendeeId(){
-    return attendeeId;
-}
-public getSessionId(){
-    return sessionId;
-}
+    public int getSessionId() {
+        return sessionId;
+    }
 
-//overriding the toString built in bec it prints Registration@somehashcode not the actual data
-public string toString(){
-    return "Registration number : " + registrationId +
+    // overriding the built-in toString, because it would print Registration@somehashcode
+    @Override
+    public String toString() {
+        return "Registration number : " + registrationId +
                " (attendee " + attendeeId + ", session " + sessionId + ")";
-}
-    
+    }
 }
