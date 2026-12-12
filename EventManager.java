@@ -123,5 +123,85 @@ public class EventManager {
         return lastMessage;
     }
 
+    // reports
 
+    // All attendees registered in a session
+    public ArrayList<Attendee> getAttendeesInSession(int sessionId) {
+        ArrayList<Attendee> result = new ArrayList<>();
+        for (Registration r : registrations) {
+            if (r.getSessionId() == sessionId) {
+                Attendee a = findAttendeeById(r.getAttendeeId());
+                if (a != null) {
+                    result.add(a);
+                }
+            }
+        }
+        return result;
+    }
+
+    // Personal schedule returns one line per registered session with session title, event name, and time slot.
+    public ArrayList<String> getPersonalSchedule(int attendeeId) {
+        ArrayList<String> schedule = new ArrayList<>();
+        for (Registration r : registrations) {
+            if (r.getAttendeeId() == attendeeId) {
+                Session s = findSessionById(r.getSessionId());
+                Event e = findEventOfSession(r.getSessionId());
+                if (s != null && e != null) {
+                    schedule.add(s.getTitle() + " | " + e.getName() + " | " + s.getTimeSlot());
+                }
+            }
+        }
+        return schedule;
+    }
+
+    // every full session (in all events)
+    public ArrayList<Session> getFullSessions() {
+        ArrayList<Session> result = new ArrayList<>();
+        for (Event e : events) {
+            for (Session s : e.getSessions()) {
+                if (isSessionFull(s)) {
+                    result.add(s);
+                }
+            }
+        }
+        return result;
+    }
+
+    // sessions of one specific event that still have seats available
+    public ArrayList<Session> getAvailableSessions(int eventId) {
+        ArrayList<Session> result = new ArrayList<>();
+        Event e = findEventById(eventId);
+        if (e != null) {
+            for (Session s : e.getSessions()) {
+                if (!isSessionFull(s)) {
+                    result.add(s);
+                }
+            }
+        }
+        return result;
+    }
+
+    // Access for FileManager
+
+    public ArrayList<Event> getEvents() {
+        return events;
+    }
+
+    public ArrayList<Person> getPeople() {
+        return people;
+    }
+
+    public ArrayList<Registration> getRegistrations() {
+        return registrations;
+    }
+
+    //Used when loading from a file, adds an existing registration without re-running validation
+    public void addLoadedRegistration(Registration r) {
+        registrations.add(r);
+        if (r.getRegistrationId() >= nextRegistrationId) {
+            nextRegistrationId = r.getRegistrationId() + 1;
+            /* id counter doesnt save a5er id if the program is closed and reopened, bs ids r stored in the txt file
+            fa we check if the loaded registration id is greater yb2a it's a new run and we set counter l a5er id saved in txt file */
+        }
+    }
 }
