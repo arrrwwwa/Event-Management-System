@@ -4,13 +4,13 @@ public class Session {
 
     private int sessionId;
     private String title;
-    private String speakerId;   
+    private int speakerId;   
     private String timeSlot;    
     private int capacity;      
     private ArrayList<Registration> registrations; 
 
     // Constructor
-    public Session( int sessionId, String title, String speakerId,
+    public Session( int sessionId, String title, int speakerId,
                    String timeSlot, int capacity) {
 
         if (capacity <= 0) {
@@ -33,7 +33,7 @@ public class Session {
         return title;
     }
 
-    public String getSpeakerId() {
+    public int getSpeakerId() {
         return speakerId;
     }
 
@@ -50,7 +50,7 @@ public class Session {
         this.title = title;
     }
 
-    public void setSpeakerId(String speakerId) {
+    public void setSpeakerId(int speakerId) {
         this.speakerId = speakerId;
     }
 
@@ -120,6 +120,7 @@ public class Session {
         return sessionId + "|" + title + "|" + speakerId + "|" + timeSlot + "|" + capacity;
     }
 
+    @Override
     public String toString() {
         return "Session " + sessionId + ": " + title
                 + " | Speaker: " + speakerId

@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Scanner;
  
@@ -69,12 +68,12 @@ public class App {
  
     static void addSession(EventManager m) {
         listEvents(m);
-        String eventId = readText("Event ID: ");
+        int eventId = readNumber("Event ID: ");
         String title = readText("Session title: ");
         for (Person p : m.getPeople()) {
             if (p instanceof Speaker) System.out.println(p);
         }
-        String speakerId = readText("Speaker ID: ");
+        int speakerId = readNumber("Speaker ID: ");
         String timeSlot = readText("Time slot (e.g. Day1-10:00-11:00): ");
         int capacity = readNumber("Capacity: ");
         Session s = m.addSession(eventId, title, speakerId, timeSlot, capacity);
@@ -89,7 +88,8 @@ public class App {
  
     static void searchEvent(EventManager m) {
         String text = readText("Event ID or name: ");
-        Event e = m.findEventById(text);
+        Integer id = toInt(text);
+        Event e = (id == null) ? null : m.findEventById(id);
         if (e != null) {
             System.out.println(e);
             return;
@@ -100,7 +100,7 @@ public class App {
     }
  
     static void listSessionsOfEvent(EventManager m) {
-        Event e = m.findEventById(readText("Event ID: "));
+        Event e = m.findEventById(readNumber("Event ID: "));
         if (e == null) {
             System.out.println("Event not found.");
             return;
@@ -136,7 +136,8 @@ public class App {
  
     static void searchAttendee(EventManager m) {
         String text = readText("Attendee ID or name: ");
-        Person p = m.findPersonById(text);
+        Integer id = toInt(text);
+        Person p = (id == null) ? null : m.findPersonById(id);
         if (p instanceof Attendee) {
             System.out.println(p);
             return;
@@ -149,16 +150,17 @@ public class App {
     // ---------- Registration and reports (Members 2 and 3) ----------
     static void register(EventManager m) {
         listAttendees(m);
-        String attendeeId = readText("Attendee ID: ");
+        int attendeeId = readNumber("Attendee ID: ");
         listAllSessions(m);
-        String sessionId = readText("Session ID: ");
-        // EventManager does all the checks (full, duplicate) and returns a message
-        System.out.println(m.registerAttendee(attendeeId, sessionId));
+        int sessionId = readNumber("Session ID: ");
+        // EventManager does all the checks (full, duplicate) and keeps a message
+        m.registerAttendee(attendeeId, sessionId);
+        System.out.println(m.getLastMessage());
     }
  
     static void listAttendeesInSession(EventManager m) {
         listAllSessions(m);
-        String sessionId = readText("Session ID: ");
+        int sessionId = readNumber("Session ID: ");
         ArrayList<Attendee> list = m.getAttendeesInSession(sessionId);
         if (list.isEmpty()) System.out.println("No attendees registered.");
         for (Attendee a : list) System.out.println(a);
@@ -166,12 +168,11 @@ public class App {
  
     static void personalSchedule(EventManager m) {
         listAttendees(m);
-        String attendeeId = readText("Attendee ID: ");
-        ArrayList<Session> sessions = m.getPersonalSchedule(attendeeId);
-        if (sessions.isEmpty()) System.out.println("No sessions found.");
-        for (Session s : sessions) {
-            System.out.println(s.getTitle() + " | " + m.getEventNameForSession(s.getSessionId())
-                    + " | " + s.getTimeSlot());
+        int attendeeId = readNumber("Attendee ID: ");
+        ArrayList<String> schedule = m.getPersonalSchedule(attendeeId);   // each line: title | event | time
+        if (schedule.isEmpty()) System.out.println("No sessions found.");
+        for (String line : schedule) {
+            System.out.println(line);
         }
     }
  
@@ -183,8 +184,8 @@ public class App {
  
     static void availableSessions(EventManager m) {
         listEvents(m);
-        String eventId = readText("Event ID: ");
-        ArrayList<Session> list = m.getAvailableSessionsForEvent(eventId);
+        int eventId = readNumber("Event ID: ");
+        ArrayList<Session> list = m.getAvailableSessions(eventId);
         if (list.isEmpty()) System.out.println("No available sessions.");
         for (Session s : list) System.out.println(s);
     }
@@ -207,6 +208,15 @@ public class App {
         }
     }
  
+    /** Turns text into an Integer, or returns null if it is not a number. */
+    static Integer toInt(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /** Asks until the user types a positive whole number. */
     static int readNumber(String prompt) {
         while (true) {
@@ -221,4 +231,3 @@ public class App {
         }
     }
 }
-

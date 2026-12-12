@@ -56,64 +56,71 @@ public class FileManager {
     // ---------------- LOAD ----------------
     // Order matters: persons, events, sessions, registrations.
     public void loadAll(EventManager manager) {
- 
-        // 1. persons
+
+        // 1. persons (ids are int, so parseInt can throw NumberFormatException on a bad line)
         for (String line : readLines("persons.txt")) {
             String[] p = line.split("\\|", -1);
-            if (p[0].equals("ATTENDEE") && p.length >= 4) {
-                manager.getPeople().add(new Attendee(p[1], p[2], p[3]));
-            } else if (p[0].equals("SPEAKER") && p.length >= 6) {
-                manager.getPeople().add(new Speaker(p[1], p[2], p[3], p[4], p[5]));
-            } else {
+            try {
+                if (p[0].equals("ATTENDEE") && p.length >= 4) {
+                    manager.getPeople().add(new Attendee(Integer.parseInt(p[1]), p[2], p[3]));
+                } else if (p[0].equals("SPEAKER") && p.length >= 6) {
+                    manager.getPeople().add(new Speaker(Integer.parseInt(p[1]), p[2], p[3], p[4], p[5]));
+                } else {
+                    System.out.println("Skipping bad line: " + line);
+                }
+            } catch (NumberFormatException ex) {
                 System.out.println("Skipping bad line: " + line);
             }
         }
- 
+
         // 2. events
         for (String line : readLines("events.txt")) {
             String[] p = line.split("\\|", -1);
-            if (p.length >= 4) {
-                manager.getEvents().add(new Event(p[0], p[1], p[2], p[3]));
-            } else {
+            try {
+                if (p.length >= 4) {
+                    manager.getEvents().add(new Event(Integer.parseInt(p[0]), p[1], p[2], p[3]));
+                } else {
+                    System.out.println("Skipping bad line: " + line);
+                }
+            } catch (NumberFormatException ex) {
                 System.out.println("Skipping bad line: " + line);
             }
         }
- 
-        // 3. sessions (each one is added to its event)
+
+        // 3. sessions (each one is added to its event with addSession, NOT to getSessions(),
+        //    because getSessions() returns a copy)
         for (String line : readLines("sessions.txt")) {
             String[] p = line.split("\\|", -1);
-            Event event = null;
-            if (p.length >= 6) {
-                event = findEvent(manager, p[1]);
-            }
             try {
+                if (p.length < 6) throw new Exception();
+                Event event = manager.findEventById(Integer.parseInt(p[1]));
                 if (event == null) throw new Exception();
                 int capacity = Integer.parseInt(p[5]);
-                event.getSessions().add(new Session(p[0], p[1], p[2], p[3], p[4], capacity));
+                // Session(sessionId, title, speakerId, timeSlot, capacity) - no eventId here
+                event.addSession(new Session(Integer.parseInt(p[0]), p[2],
+                        Integer.parseInt(p[3]), p[4], capacity));
             } catch (Exception e) {
                 System.out.println("Skipping bad line: " + line);
             }
         }
- 
-        // 4. registrations (each one is added to the master list and to its session)
+
+        // 4. registrations (the manager adds it to its list AND to the session)
         for (String line : readLines("registrations.txt")) {
             String[] p = line.split("\\|", -1);
-            Session session = null;
-            if (p.length >= 3) {
-                session = findSession(manager, p[2]);
-            }
-            if (session == null) {
+            try {
+                if (p.length < 3) throw new Exception();
+                Registration r = new Registration(Integer.parseInt(p[0]),
+                        Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+                if (manager.findSessionById(r.getSessionId()) == null) throw new Exception();
+                manager.addLoadedRegistration(r);
+            } catch (Exception e) {
                 System.out.println("Skipping bad line: " + line);
-            } else {
-                Registration r = new Registration(p[0], p[1], p[2]);
-                manager.getRegistrations().add(r);
-                session.getRegistrations().add(r);
             }
         }
- 
+
         manager.resetCounters();
     }
- 
+
     // ---------------- helpers ----------------
     /** Reads all non-empty lines of a file. Returns an empty list if the file does not exist. */
     private ArrayList<String> readLines(String fileName) {
@@ -140,21 +147,4 @@ public class FileManager {
             System.out.println("Could not save " + fileName);
         }
     }
- 
-    private Event findEvent(EventManager manager, String eventId) {
-        for (Event e : manager.getEvents()) {
-            if (e.getEventId().equals(eventId)) return e;
-        }
-        return null;
-    }
- 
-    private Session findSession(EventManager manager, String sessionId) {
-        for (Event e : manager.getEvents()) {
-            for (Session s : e.getSessions()) {
-                if (s.getSessionId().equals(sessionId)) return s;
-            }
-        }
-        return null;
-    }
 }
- 

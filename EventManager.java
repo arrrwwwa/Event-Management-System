@@ -7,6 +7,9 @@ public class EventManager {
     private ArrayList<Registration> registrations = new ArrayList<>();
 
     private int nextRegistrationId = 1;
+    private int nextEventId = 1;
+    private int nextPersonId = 1;     // attendees and speakers share one counter
+    private int nextSessionId = 1;
     private String lastMessage = "";      // explains why the last registration was rejected
 
     public void addEvent(Event event) {
@@ -15,6 +18,81 @@ public class EventManager {
 
     public void addPerson(Person person) {
         people.add(person);
+    }
+
+    // Creates an event with a new id (App uses this)
+    public Event addEvent(String name, String date, String location) {
+        Event e = new Event(nextEventId, name, date, location);
+        nextEventId++;
+        events.add(e);
+        return e;
+    }
+
+    // Creates a session inside an event. Returns null if the event or the speaker does not exist.
+    public Session addSession(int eventId, String title, int speakerId, String timeSlot, int capacity) {
+        Event e = findEventById(eventId);
+        Person speaker = findPersonById(speakerId);
+        if (e == null || !(speaker instanceof Speaker)) {
+            return null;
+        }
+        Session s = new Session(nextSessionId, title, speakerId, timeSlot, capacity);
+        nextSessionId++;
+        e.addSession(s);
+        return s;
+    }
+
+    public Attendee addAttendee(String name, String email) {
+        Attendee a = new Attendee(nextPersonId, name, email);
+        nextPersonId++;
+        people.add(a);
+        return a;
+    }
+
+    public Speaker addSpeaker(String name, String email, String bio, String affiliation) {
+        Speaker s = new Speaker(nextPersonId, name, email, bio, affiliation);
+        nextPersonId++;
+        people.add(s);
+        return s;
+    }
+
+    public ArrayList<Event> searchEventsByName(String text) {
+        ArrayList<Event> result = new ArrayList<>();
+        for (Event e : events) {
+            if (e.getName().toLowerCase().contains(text.toLowerCase())) {
+                result.add(e);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Attendee> searchAttendeesByName(String text) {
+        ArrayList<Attendee> result = new ArrayList<>();
+        for (Person p : people) {
+            if (p instanceof Attendee && p.getName().toLowerCase().contains(text.toLowerCase())) {
+                result.add((Attendee) p);
+            }
+        }
+        return result;
+    }
+
+    // After loading from files, set every counter to (biggest id + 1)
+    public void resetCounters() {
+        nextEventId = 1;
+        nextPersonId = 1;
+        nextSessionId = 1;
+        nextRegistrationId = 1;
+        for (Event e : events) {
+            if (e.getEventId() >= nextEventId) nextEventId = e.getEventId() + 1;
+            for (Session s : e.getSessions()) {
+                if (s.getSessionId() >= nextSessionId) nextSessionId = s.getSessionId() + 1;
+            }
+        }
+        for (Person p : people) {
+            if (p.getId() >= nextPersonId) nextPersonId = p.getId() + 1;
+        }
+        for (Registration r : registrations) {
+            if (r.getRegistrationId() >= nextRegistrationId) nextRegistrationId = r.getRegistrationId() + 1;
+        }
     }
 
     public Person findPersonById(int id) {
@@ -90,7 +168,7 @@ public class EventManager {
     }
 
     public boolean isSessionFull(Session session) {
-        return getRegisteredCount(session.getSessionId()) >= session.getCapacity();
+        return session.isFull();
     }
 
     // Registers an attendee for a session
@@ -112,7 +190,9 @@ public class EventManager {
             lastMessage = "This session is full.";
             return false;
         }
-        registrations.add(new Registration(nextRegistrationId, attendeeId, sessionId));
+        Registration reg = new Registration(nextRegistrationId, attendeeId, sessionId);
+        session.addRegistration(reg);   // keeps the session list in sync
+        registrations.add(reg);
         nextRegistrationId++;
         lastMessage = "Registration successful.";
         return true;
@@ -198,6 +278,10 @@ public class EventManager {
     //Used when loading from a file, adds an existing registration without re-running validation
     public void addLoadedRegistration(Registration r) {
         registrations.add(r);
+        Session s = findSessionById(r.getSessionId());
+        if (s != null) {
+            s.addRegistration(r);
+        }
         if (r.getRegistrationId() >= nextRegistrationId) {
             nextRegistrationId = r.getRegistrationId() + 1;
             /* id counter doesnt save a5er id if the program is closed and reopened, bs ids r stored in the txt file

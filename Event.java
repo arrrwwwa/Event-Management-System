@@ -1,12 +1,12 @@
 import java.util.ArrayList;
 public class Event {
-    private String eventId;
+    private int eventId;
     private String name;
     private String date;    
     private String location;
     private ArrayList<Session> sessions;
 
-    public Event(String eventId, String name, String date, String location) {
+    public Event(int eventId, String name, String date, String location) {
         this.eventId = eventId;
         this.name = name;
         this.date = date;
@@ -15,7 +15,7 @@ public class Event {
     }
 
     //  Getters 
-    public String getEventId() {
+    public int getEventId() {
         return eventId;
     }
 
@@ -114,6 +114,7 @@ public class Event {
         return eventId + "|" + name + "|" + date + "|" + location;
     }
 
+    @Override
     public String toString() {
         return "Event " + eventId + ": " + name
                 + " | Date: " + date
