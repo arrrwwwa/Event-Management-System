@@ -29,7 +29,9 @@ public class FileManager {
                 Speaker s = (Speaker) p;
                 persons.add("SPEAKER|" + s.getId() + "|" + s.getName() + "|" + s.getEmail()
                         + "|" + s.getBio() + "|" + s.getAffiliation());
-            } else {
+                        } else if (p instanceof Organizer) {
+                persons.add("ORGANIZER|" + p.getId() + "|" + p.getName() + "|" + p.getEmail());}
+             else {
                 persons.add("ATTENDEE|" + p.getId() + "|" + p.getName() + "|" + p.getEmail());
             }
         }
@@ -65,7 +67,9 @@ public class FileManager {
                     manager.getPeople().add(new Attendee(Integer.parseInt(p[1]), p[2], p[3]));
                 } else if (p[0].equals("SPEAKER") && p.length >= 6) {
                     manager.getPeople().add(new Speaker(Integer.parseInt(p[1]), p[2], p[3], p[4], p[5]));
-                } else {
+                } else if (p[0].equals("ORGANIZER") && p.length >= 4) {
+                    manager.getPeople().add(new Organizer(Integer.parseInt(p[1]), p[2], p[3]));}
+                 else {
                     System.out.println("Skipping bad line: " + line);
                 }
             } catch (NumberFormatException ex) {

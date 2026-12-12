@@ -15,8 +15,8 @@ public class App {
  
         while (true) {
             System.out.println("=== Event Management System ===");
-            System.out.println("1. Create event");
-            System.out.println("2. Add session to event");
+            System.out.println("1. Organizer login");
+            System.out.println("2. Add organizer");
             System.out.println("3. List events");
             System.out.println("4. Search event");
             System.out.println("5. List sessions of an event");
@@ -32,8 +32,8 @@ public class App {
             System.out.println("0. Save and exit");
             String choice = readText("Choice: ");
  
-            if (choice.equals("1")) createEvent(manager);
-            else if (choice.equals("2")) addSession(manager);
+            if (choice.equals("1")) organizerLogin(manager);
+            else if (choice.equals("2")) addOrganizer(manager);
             else if (choice.equals("3")) listEvents(manager);
             else if (choice.equals("4")) searchEvent(manager);
             else if (choice.equals("5")) listSessionsOfEvent(manager);
@@ -145,6 +145,36 @@ public class App {
         ArrayList<Attendee> found = m.searchAttendeesByName(text);
         if (found.isEmpty()) System.out.println("No attendee found.");
         for (Attendee a : found) System.out.println(a);
+    }
+        // ---------- Organizer (Member 1) ----------
+    static void addOrganizer(EventManager m) {
+        String name = readText("Name: ");
+        String email = readText("Email: ");
+        System.out.println("Added: " + m.addOrganizer(name, email));
+    }
+
+    static void organizerLogin(EventManager m) {
+        Person p = m.findPersonById(readNumber("Organizer ID: "));
+        if (!(p instanceof Organizer)) {
+            System.out.println("No organizer with that ID.");
+            return;
+        }
+        Organizer organizer = (Organizer) p;
+        while (true) {
+            System.out.println(organizer.getMenu());
+            String choice = readText("Choice: ");
+            if (choice.equals("1")) createEvent(m);
+            else if (choice.equals("2")) addSession(m);
+            else if (choice.equals("3")) registrationSummary(m);
+            else if (choice.equals("0")) return;
+            else System.out.println("Invalid choice.");
+        }
+    }
+
+    static void registrationSummary(EventManager m) {
+        ArrayList<String> summary = m.getRegistrationSummary();
+        if (summary.isEmpty()) System.out.println("No sessions yet.");
+        for (String line : summary) System.out.println(line);
     }
  
     // ---------- Registration and reports (Members 2 and 3) ----------

@@ -24,9 +24,14 @@ public class Speaker extends Person {
         this.affiliation = affiliation;
     }
 
+      @Override
+    public String getRole() {
+        return "Speaker";
+    }
+
     @Override
     public String toString() {
-        return "Speaker | " + super.toString()
+        return super.toString()
                 + ", Bio: " + bio + ", Affiliation: " + affiliation;
     }
 }

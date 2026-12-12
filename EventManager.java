@@ -54,6 +54,12 @@ public class EventManager {
         people.add(s);
         return s;
     }
+    public Organizer addOrganizer(String name, String email) {
+        Organizer o = new Organizer(nextPersonId, name, email);
+        nextPersonId++;
+        people.add(o);
+        return o;
+    }
 
     public ArrayList<Event> searchEventsByName(String text) {
         ArrayList<Event> result = new ArrayList<>();
@@ -259,6 +265,17 @@ public class EventManager {
             }
         }
         return result;
+    }
+        // One line per session: event, session title, number of registrations
+    public ArrayList<String> getRegistrationSummary() {
+        ArrayList<String> summary = new ArrayList<>();
+        for (Event e : events) {
+            for (Session s : e.getSessions()) {
+                summary.add(e.getName() + " | " + s.getTitle() + " | "
+                        + s.getRegisteredCount() + "/" + s.getCapacity() + " registered");
+            }
+        }
+        return summary;
     }
 
     // Access for FileManager

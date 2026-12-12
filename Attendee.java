@@ -3,8 +3,13 @@ public class Attendee extends Person {
         super(id, name, email);
     }
 
+       @Override
+    public String getRole() {
+        return "Attendee";
+    }
+
     @Override
     public String toString() {
-        return "Attendee | " + super.toString();
+        return super.toString();
     }
 }

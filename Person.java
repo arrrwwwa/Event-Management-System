@@ -33,8 +33,11 @@ public abstract class Person {
         this.email = email;
     }
 
+   // Each subclass says what it is (polymorphism)
+    public abstract String getRole();
+
     @Override
     public String toString() {
-        return "ID: " + id + ", Name: " + name + ", Email: " + email;
+        return getRole() + " | ID: " + id + ", Name: " + name + ", Email: " + email;
     }
 }
