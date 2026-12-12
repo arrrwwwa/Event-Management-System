@@ -2,7 +2,7 @@ public class Speaker extends Person {
     private String bio;
     private String affiliation;
 
-    public Speaker(String id, String name, String email, String bio, String affiliation) {
+    public Speaker(int id, String name, String email, String bio, String affiliation) {
         super(id, name, email);
         this.bio = bio;
         this.affiliation = affiliation;

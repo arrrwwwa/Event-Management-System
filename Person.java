@@ -1,19 +1,19 @@
 public abstract class Person {
-    private String id;
+    private int id;
     private String name;
     private String email;
 
-    protected Person(String id, String name, String email) {
+    protected Person(int id, String name, String email) {
         this.id = id;
         this.name = name;
         this.email = email;
     }
 
-    public String getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
     }
 
